@@ -1,0 +1,27 @@
+# chunksift input file: Part A on the 352M chunks of the Terzan 5 search.
+# Run on nimrod with:   python -m chunksift known config_ter5_352M.toml
+
+[input]
+# accelsearch text candidate files (the .cand files next to them are ignored)
+cand_glob   = "/data2/people/cchoza/chunk_search/candidates/352M/*_352M_*_ACCEL_200"
+# named groups: backend, mjd, dm, size, chunk
+chunk_regex = '(?P<backend>[A-Za-z]+)_(?P<mjd>\d+)_Terzan5_DM(?P<dm>[\d.]+)_(?P<size>\d+)M_(?P<chunk>\d+)_ACCEL_200$'
+
+[known]
+par_dir     = "/users/sransom/timing/Ter5"
+par_glob    = "*.par"
+zmax        = 200          # accelsearch -zmax used for the search
+flo         = 1.0          # Hz, lowest frequency searched
+fhi         = 10000.0      # Hz, highest frequency searched
+dm_tol      = 2.0          # pc cm^-3: DM trials matched around each pulsar's DM
+r_tol       = 2.0          # Fourier bins
+z_tol       = 4.0          # Fourier bins
+# candidate f = (num/den) x pulsar f
+harmonics   = [[1,1], [1,2], [2,1], [3,1], [4,1], [3,2], [5,1], [6,1], [7,1], [8,1], [1,3]]
+r_reference = "mid"        # is accelsearch's r at the middle ("mid") or start of the chunk?
+harmonic_exceptions = []   # pulsars with profiles where a missing fundamental is plausible
+zap_related = true         # also zap "SL? of Cand N" / "H n of Cand N" children of zapped cands
+
+[output]
+outdir          = "/data2/people/amccarve/ter5"
+write_unmatched = true     # candidates left for Part B

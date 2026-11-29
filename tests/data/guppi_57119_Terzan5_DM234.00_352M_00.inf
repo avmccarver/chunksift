@@ -1,0 +1,25 @@
+ Data file name without suffix          =  /scratch/Terzan5All/candidates/guppi_57119_Terzan5_DM234.00_352M_00
+ Telescope used                         =  GBT
+ Instrument used                        =  GUPPI
+ Object being observed                  =  Terzan5
+ J2000 Right Ascension (hh:mm:ss.ssss)  =  17:48:04.8480
+ J2000 Declination     (dd:mm:ss.ssss)  =  -24:46:45.1200
+ Data observed by                       =  Scott Ransom
+ Epoch of observation (MJD)             =  57119.266883448290173
+ Barycentered?           (1 yes, 0 no)  =  1
+ Number of bins in the time series      =  352000000  
+ Width of each time series bin (sec)    =  4.096e-05
+ Any breaks in the data? (1 yes, 0 no)  =  0
+ Type of observation (EM band)          =  Radio
+ Beam diameter (arcsec)                 =  450
+ Dispersion measure (cm-3 pc)           =  234
+ Central freq of low channel (MHz)      =  1602.34375
+ Total bandwidth (MHz)                  =  800
+ Number of channels                     =  128
+ Channel bandwidth (MHz)                =  6.25
+ Data analyzed by                       =  cchoza
+ Any additional notes:
+    Project ID AGBT14B_218_08, Date: 2015-04-07T06:20:24.000.
+    2 polns were summed.  Samples have 8 bits.
+
+
