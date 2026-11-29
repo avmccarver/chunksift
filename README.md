@@ -75,6 +75,22 @@ python -m chunksift plot /data2/people/amccarve/ter5 --config config_ter5_352M.t
 | `plots/detections_per_pulsar.png` | Days detected vs days detectable, per pulsar |
 | `plots/match_residuals.png` | dr vs dz of all matches, with the tolerance box |
 
+## Results on the Terzan 5 352M chunks
+
+Run on nimrod with `config_ter5_352M.toml` and a DM tolerance of 2 pc cm^-3
+(the config file now uses 5, which gave nearly the same result):
+
+- 49 known pulsars, 31 observation days (2009-2023), 7,426 candidate files,
+  4.6 million candidates; about 2.5 minutes in total.
+- 6,567 candidates matched to known pulsars. The median offset of the matches
+  from the predictions is 0.0003 bins in r and -0.1 bins in z.
+- Of the 1,519 pulsar-days: 193 detected, 631 missed, 322 not detectable
+  (|z| > zmax), 372 zapped by the search's birds file (the 12 isolated pulsars
+  and Ter5 A, on every day), 1 with only a suspicious harmonic.
+- Bright binaries are recovered on most days they were detectable (Ter5 E 31/31,
+  Q 29/31, J 25/31, X 24/30, I 21/28); fainter, recently discovered binaries
+  are mostly missed.
+
 ## Tests
 
 ```bash
@@ -100,10 +116,31 @@ chunksift/
   candidates.py   Chunk and ChunkCandidate data classes
   parfile.py      par file reader (BT, BTX, DD, DDGR, ELL1, ELL1H, isolated)
   orbit.py        Kepler solver, Roemer delay, Doppler-shifted f and fdot
+  birds.py        PRESTO birds-file reader (frequencies zapped before the search)
   known.py        Part A: prediction, matching, harmonic checks, summaries
   plots.py        plots from the output CSVs
   cli.py          command line
 tests/            pytest suite and real sample files (tests/data)
 docs/wiki/        wiki pages
+docs/proposal.md  project proposal
 config_ter5_352M.toml   input file for the Terzan 5 352M chunks
 ```
+
+## Project proposal
+
+The project proposal (goal, methods, API, inputs/outputs, tests) is in
+`docs/proposal.md`.
+
+## Note on AI use
+
+This project was developed with Claude, an AI assistant made by Anthropic.
+Mari provided the advisor's design notes, the course requirements,
+the earlier Terzan 5 work and samples of the real data files, and made the
+project decisions (scope, known pulsars as the core, 352M chunks only, reading
+data in place, the DM tolerance). Claude drafted the plan and proposal and
+wrote the code, tests and documentation. Claude had no access to the data:
+every test and real-data run was done by Mari on nimrod, and the outputs were
+used to check and correct the code, for example adding birds-file handling
+after the first run showed that the isolated pulsars had been zapped before
+the search. The full note is at the end of the proposal.
+
