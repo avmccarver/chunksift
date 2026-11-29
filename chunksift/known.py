@@ -28,6 +28,7 @@ from fractions import Fraction
 import numpy as np
 
 from . import io, orbit
+from .birds import read_birds
 from .candidates import Chunk, ChunkCandidate
 from .parfile import find_parfiles, pulsar_name, read_parfile
 
@@ -219,10 +220,14 @@ def add_related(cands: list[ChunkCandidate], matches: list[KnownMatch]) -> list[
 # Summaries
 # --------------------------------------------------------------------------
 
-def detection_table(matches, chunks, pulsars, cfg, predictions):
+def detection_table(matches, chunks, pulsars, cfg, predictions, birds=None):
     """One row per pulsar and observation day.
 
-    status: detected | suspicious_only | missed | not_expected | not_covered
+    status: detected | suspicious_only | not_covered | zapped_in_search |
+            missed | not_expected
+
+    zapped_in_search: the pulsar's predicted frequency was removed by the
+    birds file before accelsearch ran, in every chunk of that day.
     """
     k = cfg["known"]
     days = sorted({c.day for c in chunks})
@@ -239,14 +244,17 @@ def detection_table(matches, chunks, pulsars, cfg, predictions):
             dchunks = [c for c in chunks_by_day[day] if abs(c.dm - psr.DM) <= k["dm_tol"]]
             covered = bool(dchunks)
             expected = False
+            zapped_all = covered and birds is not None
             for c in dchunks:
                 pred = predictions.get((psr.name, c.epoch, c.N, c.dt))
                 if pred is None:
                     pred = predict(psr, c, k["r_reference"])
                     predictions[(psr.name, c.epoch, c.N, c.dt)] = pred
-                if harmonic_expected(pred, 1.0, k):
-                    expected = True
-                    break
+                zapped = birds is not None and birds.zapped(pred.f)
+                if not zapped:
+                    zapped_all = False
+                    if harmonic_expected(pred, 1.0, k):
+                        expected = True
             ms = by_pd.get((psr.name, day), [])
             good = [m for m in ms if not m.suspicious]
             if good:
@@ -255,6 +263,8 @@ def detection_table(matches, chunks, pulsars, cfg, predictions):
                 status = "suspicious_only"
             elif not covered:
                 status = "not_covered"
+            elif zapped_all:
+                status = "zapped_in_search"
             elif expected:
                 status = "missed"
             else:
@@ -285,11 +295,12 @@ def pulsar_totals(det_rows, pulsars):
                     "days_detected": n_det, "days_expected": n_exp,
                     "days_suspicious_only": sum(r["status"] == "suspicious_only" for r in rs),
                     "days_missed": sum(r["status"] == "missed" for r in rs),
+                    "days_zapped_in_search": sum(r["status"] == "zapped_in_search" for r in rs),
                     "recovery": (n_det / n_exp) if n_exp else ""})
     return tot
 
 
-def prediction_rows(predictions, pulsars, chunks):
+def prediction_rows(predictions, pulsars, chunks, birds=None):
     """Predicted values per pulsar and chunk (one row per unique chunk)."""
     seen = {}
     for c in chunks:
@@ -304,7 +315,8 @@ def prediction_rows(predictions, pulsars, chunks):
                      "chunk": c.chunk, "t_mid": c.t_mid, "T": c.T, "DM": dms[name],
                      "f_pred": p.f, "fdot_pred": p.fdot, "r_pred": p.r, "z_pred": p.z,
                      "f_min_orbit": p.f_min, "f_max_orbit": p.f_max,
-                     "in_orbit_range": p.f_min - 1e-9 <= p.f <= p.f_max + 1e-9})
+                     "in_orbit_range": p.f_min - 1e-9 <= p.f <= p.f_max + 1e-9,
+                     "birds_zapped": bool(birds is not None and birds.zapped(p.f))})
     return rows
 
 
@@ -333,6 +345,12 @@ def run_known(cfg: dict, log=print) -> dict:
 
     pulsars = load_known(k["par_dir"], k["par_glob"], k["harmonic_exceptions"])
     log(f"Loaded {len(pulsars)} known pulsars from {k['par_dir']}")
+    birds = None
+    if k["birds_file"]:
+        birds = read_birds(k["birds_file"])
+        n_psr = sum(birds.zapped(p.par["F0"]) for p in pulsars)
+        log(f"Read {len(birds)} zapped frequencies from {k['birds_file']} "
+            f"({n_psr} known pulsars sit on a zapped frequency)")
     chunks = io.find_chunks(cfg)
     if not chunks:
         raise FileNotFoundError(f"no candidate files match {cfg['input']['cand_glob']}")
@@ -351,14 +369,14 @@ def run_known(cfg: dict, log=print) -> dict:
         f"(+{len(related)} related sidelobes/harmonics) in {time.time() - t1:.1f} s")
     allm = matches + related
 
-    det = detection_table(matches, chunks, pulsars, cfg, predictions)
+    det = detection_table(matches, chunks, pulsars, cfg, predictions, birds)
     tot = pulsar_totals(det, pulsars)
     io.write_csv(os.path.join(outdir, "known_detections.csv"), det)
     io.write_csv(os.path.join(outdir, "known_totals.csv"), tot)
     io.write_csv(os.path.join(outdir, "known_matches.csv"),
                  [match_row(m) for m in sorted(allm, key=lambda m: (m.pulsar, m.cand.chunk.day))])
     io.write_csv(os.path.join(outdir, "known_predictions.csv"),
-                 prediction_rows(predictions, pulsars, chunks))
+                 prediction_rows(predictions, pulsars, chunks, birds))
     zapped = {m.cand.key() for m in allm if not m.suspicious}
     io.write_csv(os.path.join(outdir, "zapped_candidates.csv"),
                  [match_row(m) for m in allm if not m.suspicious])

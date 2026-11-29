@@ -32,7 +32,10 @@ Uses one real candidate file and `.inf` file from the Terzan 5 352M search
 - f = r / T for every candidate, with T = N dt from the `.inf` (checks units);
 - an odd file name (`guppi_550572_...`) falls back to the `.inf` epoch;
 - par files with Fortran `D` exponents, ELL1 conversion and PBDOT units;
-- the built-in TOML reader agrees with `tomllib`; unknown settings are errors.
+- the built-in TOML reader agrees with `tomllib`; unknown settings are errors;
+- the first lines of the real Terzan 5 birds file: commented binaries are
+  ignored, Ter5 C is zapped up to its 30th harmonic and not beyond, Ter5 A's
+  zap width grows with harmonic, and topocentric lines are widened.
 
 ## Test 3 - recovering injected pulsars (`tests/test_known_end_to_end.py`)
 
@@ -51,6 +54,7 @@ answer is known exactly:
 | Isolated pulsar on DM trials 240.0 / 240.1 | `detected` |
 | Isolated pulsar: only the 1/2 subharmonic | `detected` (subharmonics are fine) |
 | Isolated pulsar: DM not searched | `not_covered` |
+| Isolated pulsar whose frequency is in the birds file | `zapped_in_search` every day, never expected |
 
 It also checks the counts, the zap list and every output file.
 

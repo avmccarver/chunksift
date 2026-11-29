@@ -13,6 +13,8 @@ shift from its binary orbit. It then
   harmonic with no fundamental),
 - counts how many observation days each pulsar was detected on, compared
   with the days it *could* have been detected (|z| <= zmax),
+- marks pulsars whose frequencies were zapped by the search's birds file
+  (the isolated Terzan 5 pulsars) instead of counting them as missed,
 - writes a zap list, so the remaining candidates can be searched for new
   pulsars (Part B, planned).
 
@@ -62,7 +64,7 @@ python -m chunksift plot /data2/people/amccarve/ter5 --config config_ter5_352M.t
 
 | File | Contents |
 |---|---|
-| `known_detections.csv` | One row per pulsar and observation day: status (detected / suspicious_only / missed / not_expected / not_covered), best sigma, DM, harmonic |
+| `known_detections.csv` | One row per pulsar and observation day: status (detected / suspicious_only / missed / not_expected / not_covered / zapped_in_search), best sigma, DM, harmonic |
 | `known_totals.csv` | One row per pulsar: days detected, days expected, recovery fraction |
 | `known_matches.csv` | Every matched candidate with its offset from the prediction (dr, dz) |
 | `known_predictions.csv` | Predicted f, fdot, r, z for every pulsar and chunk, with the orbit's f range as a cross-check |

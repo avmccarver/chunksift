@@ -54,6 +54,11 @@ def run(tmp_path_factory):
         d.mkdir()
     write_par(par_dir / "1748-2446B1.par", "J1748-2446B1", 200.0, BIN_DM, BINARY)
     write_par(par_dir / "1748-2446iso.par", "J1748-2446iso", 95.3, ISO_DM)
+    # An isolated pulsar removed by the birds file before the search.
+    write_par(par_dir / "1748-2446zap.par", "J1748-2446zap", 151.7, BIN_DM)
+    birds = root / "test.birds"
+    birds.write_text("#Freq Width #harm grow? bary?\n60.0 0.05 1 0 0\n"
+                     "151.7 0.01 20 0 1\n#B1 200.0\n")
     pulsars = {p.name: p for p in load_known(str(par_dir))}
     binp, iso = pulsars["J1748-2446B1"], pulsars["J1748-2446iso"]
     (e1, e2, e3), e4 = _pick_days(binp)
@@ -102,7 +107,7 @@ def run(tmp_path_factory):
 
     cfg = load_config(None, {
         "input": {"cand_glob": str(cand_dir / "*_ACCEL_200")},
-        "known": {"par_dir": str(par_dir), "dm_tol": 1.0},
+        "known": {"par_dir": str(par_dir), "dm_tol": 1.0, "birds_file": str(birds)},
         "output": {"outdir": str(out)}})
     summary = run_known(cfg, log=lambda *a: None)
     det = {(r["pulsar"], int(r["day"])): r for r in io.read_csv(str(out / "known_detections.csv"))}
@@ -125,6 +130,9 @@ def test_statuses(run):
     assert det[(I, d3)]["status"] == "detected"         # subharmonic is fine
     assert det[(I, d3)]["best_harmonic"] == "1/2"
     assert det[(I, d4)]["status"] == "not_covered"
+    for d in (d1, d2, d3, d4):                         # removed before search
+        assert det[("J1748-2446zap", d)]["status"] == "zapped_in_search"
+        assert det[("J1748-2446zap", d)]["expected"] == "False"
 
 
 def test_counts_and_zapping(run):
@@ -139,6 +147,8 @@ def test_counts_and_zapping(run):
     tot = {r["pulsar"]: r for r in io.read_csv(str(run["out"] / "known_totals.csv"))}
     assert tot["J1748-2446B1"]["days_detected"] == "1"
     assert tot["J1748-2446iso"]["days_detected"] == "3"
+    assert tot["J1748-2446zap"]["days_zapped_in_search"] == "4"
+    assert tot["J1748-2446zap"]["days_expected"] == "0"
 
 
 def test_outputs_exist(run):

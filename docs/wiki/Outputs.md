@@ -7,7 +7,7 @@ Everything goes in `outdir`. All tables are CSV.
 | Column | Meaning |
 |---|---|
 | `pulsar`, `day` | Pulsar name, observation MJD |
-| `status` | `detected`: at least one non-suspicious match. `suspicious_only`: only harmonics with no fundamental. `missed`: detectable (\|z_pred\| <= zmax, f in band, DM searched) but not found. `not_expected`: not detectable in any chunk that day. `not_covered`: no DM trial within `dm_tol` of the pulsar's DM that day. |
+| `status` | `detected`: at least one non-suspicious match. `suspicious_only`: only harmonics with no fundamental. `zapped_in_search`: the pulsar's frequency was removed by the birds file before accelsearch ran (in every chunk that day). `missed`: detectable (\|z_pred\| <= zmax, f in band, DM searched, not zapped) but not found. `not_expected`: not detectable in any chunk that day. `not_covered`: no DM trial within `dm_tol` of the pulsar's DM that day. |
 | `expected`, `covered` | The two conditions above |
 | `n_matches` | Matched candidates (all DM trials, chunks and harmonics) |
 | `n_chunks_detected` | Chunks of that day with a non-suspicious match (1 or 2 for 352M) |
@@ -17,7 +17,8 @@ Everything goes in `outdir`. All tables are CSV.
 ## known_totals.csv - one row per pulsar
 
 `binary` model (or `isolated`), `DM`, `F0`, `days_detected`, `days_expected`,
-`days_suspicious_only`, `days_missed`, `recovery` = days_detected / days_expected.
+`days_suspicious_only`, `days_missed`, `days_zapped_in_search`, `recovery` =
+days_detected / days_expected (zapped days are not expected).
 
 ## known_matches.csv - one row per matched candidate
 
@@ -34,6 +35,7 @@ zapped because their parent was).
 `f_pred, fdot_pred, r_pred, z_pred` at the chunk, and the orbit's full
 frequency range `f_min_orbit, f_max_orbit` (what `binary_info.py` reports).
 `in_orbit_range` must be True; it is a sanity check of the predictions.
+`birds_zapped` says whether the birds file removed that frequency.
 
 ## zapped_candidates.csv / unmatched_candidates.csv
 
@@ -50,8 +52,8 @@ related zaps, suspicious matches, zapped, unmatched, runtime.
 
 - **detection_grid.png** - pulsars (rows) x days (columns). Green: detected.
   Amber `?`: only suspicious harmonics. Red `x`: detectable but missed - the
-  cells worth following up. Grey: not detectable that day. White: DM not
-  searched.
+  cells worth following up. Blue-grey `z`: removed by the birds file before
+  the search. Grey: not detectable that day. White: DM not searched.
 - **detections_per_pulsar.png** - for each pulsar, grey bar = days it was
   detectable, green bar = days detected. A short green bar inside a long grey
   one means a pulsar that is often missed.

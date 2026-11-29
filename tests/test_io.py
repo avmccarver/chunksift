@@ -103,3 +103,19 @@ def test_config_rejects_unknown_keys(tmp_path):
     with pytest.raises(KeyError):
         load_config(str(p))
     assert "r_tol" in DEFAULTS["known"]
+
+
+def test_birds_file():
+    """The first lines of the Terzan 5 birds file used for the search."""
+    from chunksift.birds import read_birds
+    b = read_birds(os.path.join(DATA, "Ter5_basic_head.birds"))
+    assert len(b) == 11                       # commented (binary) lines ignored
+    assert b.zapped(118.5382560216242496)     # Ter5 C, fundamental
+    assert b.zapped(30 * 118.5382560216242496)          # 30th harmonic
+    assert not b.zapped(31 * 118.5382560216242496)      # beyond nharm
+    assert not b.zapped(118.5382560216242496 + 0.006)   # outside width 0.01
+    assert b.zapped(86.4816369 * 10 + 0.45)   # Ter5 A: width grows to 1.0 Hz
+    assert not b.zapped(455.0004478425418597) # Ter5 E is commented out
+    assert not b.zapped(12.4474198714832180)  # Ter5 J is commented out
+    # Topocentric 60 Hz line widened by the Earth's motion (1e-4 * f).
+    assert b.zapped(60.0 + 0.025 + 0.005) and not b.zapped(60.0 + 0.025 + 0.007)

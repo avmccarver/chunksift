@@ -21,6 +21,8 @@ harmonics   = [[1,1], [1,2], [2,1], [3,1], [4,1], [3,2], [5,1], [6,1], [7,1], [8
 r_reference = "mid"        # is accelsearch's r at the middle ("mid") or start of the chunk?
 harmonic_exceptions = []   # pulsars with profiles where a missing fundamental is plausible
 zap_related = true         # also zap "SL? of Cand N" / "H n of Cand N" children of zapped cands
+# birds file zapped before the search (the isolated pulsars and Ter5 A are in it)
+birds_file  = "/data2/people/cchoza/chunk_search/Ter5_basic.birds"
 
 [output]
 outdir          = "/data2/people/amccarve/ter5"

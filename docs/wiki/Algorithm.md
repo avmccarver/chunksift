@@ -80,7 +80,20 @@ pulsar is *covered* on a day if some DM trial lies within dm_tol of its DM.
 This turns the detection counts into a recovery rate: days detected /
 days expected.
 
-## 5. Zap
+## 5. Account for frequencies zapped before the search
+
+The search itself zapped a list of frequencies with a PRESTO birds file
+(`simple_zapbirds.py` in `short_analysis_slurm.py`). For Terzan 5 that list
+includes the known isolated pulsars and Ter5 A with up to 30 harmonics,
+while the other binaries are commented out (their orbits move them too far
+to zap at a fixed frequency). If `birds_file` is set, each line zaps
+harmonics k = 1..nharm over a width `width` (or `k width` if grow = 1),
+widened by 1e-4 k f for topocentric (bary = 0) lines. A pulsar whose
+predicted frequency falls in a zapped window in every chunk of a day gets
+the status `zapped_in_search` and is not counted as expected, so the
+recovery rate only measures pulsars the search could have found.
+
+## 6. Zap
 
 Every non-suspicious match is zapped, plus candidates that accelsearch
 itself labelled as a sidelobe or harmonic (`SL? of Cand N`, `H n of Cand N`)

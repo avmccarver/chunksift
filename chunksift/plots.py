@@ -29,6 +29,7 @@ AXIS = "#c2c2c2"
 STATUS = {
     "detected":        ("#0aac23", "",  "Detected"),
     "suspicious_only": ("#fbb315", "?", "Only suspicious harmonics"),
+    "zapped_in_search": ("#9aa7b8", "z", "Removed by the birds file before the search"),
     "missed":          ("#dc3c3d", "x", "Expected but not detected"),
     "not_expected":    ("#e7e7e7", "",  "Not expected (|z| > zmax or out of band)"),
     "not_covered":     ("#ffffff", "",  "DM not searched that day"),

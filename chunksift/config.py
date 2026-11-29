@@ -37,6 +37,10 @@ DEFAULTS = {
         # Also zap candidates that accelsearch marks as a sidelobe or
         # harmonic ("SL? of Cand N", "H n of Cand N") of a zapped candidate.
         "zap_related": True,
+        # PRESTO .birds file used to zap frequencies before the search
+        # ("" = none). Pulsars whose frequency was zapped get the status
+        # zapped_in_search instead of missed.
+        "birds_file": "",
     },
     "output": {
         "outdir": "chunksift_out",

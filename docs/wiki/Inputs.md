@@ -9,6 +9,7 @@ All are read in place; nothing is copied or modified.
 | accelsearch text candidate files | `/data2/people/cchoza/chunk_search/candidates/352M/*_352M_*_ACCEL_200` | The summary table is read; the per-harmonic table after it is ignored. `.cand` files are ignored. |
 | `.inf` files | same directory, same name without `_ACCEL_200` | Epoch (chunk start, barycentric MJD), N, dt, barycentred flag. Every chunk must be barycentred. |
 | par files | `/users/sransom/timing/Ter5/*.par` | One per known pulsar (49). The pulsar name comes from the file name, so `A` and `aa` stay distinct. |
+| birds file (optional) | `/data2/people/cchoza/chunk_search/Ter5_basic.birds` | `freq width nharm grow bary` per line; `#` lines ignored. |
 
 File names must look like `guppi_57119_Terzan5_DM234.00_352M_00_ACCEL_200`:
 backend, MJD, DM, chunk size and chunk number are read with `chunk_regex`.
@@ -45,6 +46,7 @@ override the file.
 | `r_reference` | `"mid"` | Whether accelsearch's r refers to the middle or the start of the chunk (see [Algorithm](Algorithm)) |
 | `harmonic_exceptions` | `[]` | Pulsar names (e.g. `"J1748-2446O"`) never flagged as suspicious |
 | `zap_related` | true | Also zap candidates accelsearch marks `SL? of Cand N` / `H n of Cand N` when Cand N was zapped |
+| `birds_file` | `""` (none) | PRESTO `.birds` file that was used to zap frequencies before the search. Pulsar-days whose predicted frequency it removed get the status `zapped_in_search` instead of `missed`. For Terzan 5: `/data2/people/cchoza/chunk_search/Ter5_basic.birds` (the isolated pulsars and Ter5 A are zapped; the binaries are commented out). |
 
 ### `[output]`
 
